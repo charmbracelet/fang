@@ -1,5 +1,14 @@
 # Fang
 
+> [!WARNING]
+>
+> This module path is deprecated and will not receive further updates. Use
+> [`charm.land/fang/v2`](https://pkg.go.dev/charm.land/fang/v2) instead:
+>
+> ```bash
+> go get charm.land/fang/v2@latest
+> ```
+
 <p>
     <img width="485" alt="Charm Fang" src="https://github.com/user-attachments/assets/3f34ea01-3750-4760-beb2-a1b700e110f5">
 </p>

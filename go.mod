@@ -1,3 +1,4 @@
+// Deprecated: use charm.land/fang/v2 instead.
 module github.com/charmbracelet/fang
 
 go 1.24.2
