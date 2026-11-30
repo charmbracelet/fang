@@ -5,7 +5,7 @@
 </p>
 <p>
     <a href="https://github.com/charmbracelet/fang/releases"><img src="https://img.shields.io/github/release/charmbracelet/fang.svg" alt="Latest Release"></a>
-    <a href="https://pkg.go.dev/github.com/charmbracelet/fang?tab=doc"><img src="https://godoc.org/github.com/charmbracelet/fang?status.svg" alt="GoDoc"></a>
+    <a href="https://pkg.go.dev/charm.land/fang/v2?tab=doc"><img src="https://godoc.org/charm.land/fang/v2?status.svg" alt="GoDoc"></a>
     <a href="https://github.com/charmbracelet/fang/actions"><img src="https://github.com/charmbracelet/fang/workflows/build/badge.svg" alt="Build Status"></a>
 </p>
 
@@ -37,7 +37,16 @@ The CLI starter kit. A small, experimental library for batteries-included [Cobra
     Mango also uses _roff_ directly instead of converting from markdown, so it
     should render better looking man pages.
 
+> [!TIP]
+>
+> Upgrading from v1? Check out the [upgrade guide](./UPGRADE_GUIDE_V2.md), or
+> point your LLM at it and let it go to town.
+
 ## Usage
+
+```bash
+go get charm.land/fang/v2@latest
+```
 
 To use it, invoke `fang.Execute` passing your root `*cobra.Command`:
 
@@ -48,7 +57,7 @@ import (
 	"context"
 	"os"
 
-	"github.com/charmbracelet/fang"
+	"charm.land/fang/v2"
 	"github.com/spf13/cobra"
 )
 
