@@ -129,3 +129,22 @@ func TestTitleFirstWord(t *testing.T) {
 		})
 	}
 }
+
+// TestTitleTransformFunc verifies that the transform applied to user-facing
+// text title-cases the first word only when title casing is enabled, and
+// otherwise preserves the original casing so that acronyms and file names
+// remain intact. Regression test for issue #102.
+func TestTitleTransformFunc(t *testing.T) {
+	t.Run("enabled title-cases first word", func(t *testing.T) {
+		transform := titleTransformFunc(true)
+		require.Equal(t, "Cpu usage", transform("cpu usage"))
+		require.Equal(t, "Error happened", transform("error happened"))
+	})
+
+	t.Run("disabled preserves original casing", func(t *testing.T) {
+		transform := titleTransformFunc(false)
+		require.Equal(t, "cpu usage", transform("cpu usage"))
+		require.Equal(t, "ssh_config path", transform("ssh_config path"))
+		require.Equal(t, "error happened", transform("error happened"))
+	})
+}

@@ -121,7 +121,23 @@ func mustColorscheme(cs func(lipgloss.LightDarkFunc) ColorScheme) ColorScheme {
 	return cs(lipgloss.LightDark(isDark))
 }
 
-func makeStyles(cs ColorScheme) Styles {
+// titleTransformFunc returns the text transform applied to user-facing text.
+// When titleCase is enabled it title-cases the first word; otherwise it leaves
+// text untouched so that acronyms, file names, and other case-sensitive
+// identifiers are preserved. It is pure (no global renderer state) so it can be
+// unit-tested directly.
+func titleTransformFunc(titleCase bool) func(string) string {
+	if titleCase {
+		return titleFirstWord
+	}
+	return func(s string) string { return s }
+}
+
+func makeStyles(cs ColorScheme, titleCase bool) Styles {
+	// titleTransform title-cases the first word of user-facing text when
+	// titleCase is enabled, and otherwise leaves the text untouched so that
+	// acronyms, file names, and other case-sensitive identifiers are preserved.
+	titleTransform := titleTransformFunc(titleCase)
 	//nolint:mnd
 	return Styles{
 		Text: lipgloss.NewStyle().Foreground(cs.Base),
@@ -133,7 +149,7 @@ func makeStyles(cs ColorScheme) Styles {
 			Margin(0, 2),
 		FlagDescription: lipgloss.NewStyle().
 			Foreground(cs.Description).
-			Transform(titleFirstWord),
+			Transform(titleTransform),
 		FlagDefault: lipgloss.NewStyle().
 			Foreground(cs.FlagDefault),
 		Codeblock: Codeblock{
@@ -187,7 +203,7 @@ func makeStyles(cs ColorScheme) Styles {
 		ErrorText: lipgloss.NewStyle().
 			MarginLeft(2).
 			Width(width() - 4).
-			Transform(titleFirstWord),
+			Transform(titleTransform),
 		ErrorHeader: lipgloss.NewStyle().
 			Foreground(cs.ErrorHeader[0]).
 			Background(cs.ErrorHeader[1]).

@@ -52,6 +52,7 @@ type settings struct {
 	errHandler   ErrorHandler
 	helpSections HelpSectionsFunc
 	signals      []os.Signal
+	titleCase    bool
 }
 
 // Option changes fang settings.
@@ -132,6 +133,18 @@ func WithNotifySignal(signals ...os.Signal) Option {
 	}
 }
 
+// WithTitleCase enables or disables title casing of the first word of
+// user-facing messages, such as flag descriptions and error text.
+//
+// Title casing is enabled by default. Disable it to preserve the original
+// casing of text that begins with an acronym, initialism, file name, or other
+// case-sensitive identifier (e.g. "CPU", "ssh_config").
+func WithTitleCase(on bool) Option {
+	return func(s *settings) {
+		s.titleCase = on
+	}
+}
+
 // Execute applies fang to the command and executes it.
 func Execute(ctx context.Context, root *cobra.Command, options ...Option) error {
 	opts := settings{
@@ -139,6 +152,7 @@ func Execute(ctx context.Context, root *cobra.Command, options ...Option) error 
 		completions: true,
 		colorscheme: DefaultColorScheme,
 		errHandler:  DefaultErrorHandler,
+		titleCase:   true,
 	}
 
 	for _, option := range options {
@@ -155,7 +169,7 @@ func Execute(ctx context.Context, root *cobra.Command, options ...Option) error 
 
 	helpFunc := func(c *cobra.Command, _ []string) {
 		w := colorprofile.NewWriter(c.OutOrStdout(), os.Environ())
-		helpFn(c, w, makeStyles(mustColorscheme(opts.colorscheme)), opts.helpSections)
+		helpFn(c, w, makeStyles(mustColorscheme(opts.colorscheme), opts.titleCase), opts.helpSections)
 	}
 
 	root.SilenceUsage = true
@@ -198,7 +212,7 @@ func Execute(ctx context.Context, root *cobra.Command, options ...Option) error 
 
 	if err := root.ExecuteContext(ctx); err != nil {
 		w := colorprofile.NewWriter(root.ErrOrStderr(), os.Environ())
-		opts.errHandler(w, makeStyles(mustColorscheme(opts.colorscheme)), err)
+		opts.errHandler(w, makeStyles(mustColorscheme(opts.colorscheme), opts.titleCase), err)
 		return err //nolint:wrapcheck
 	}
 	return nil
