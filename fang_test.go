@@ -74,6 +74,7 @@ func TestSetup(t *testing.T) {
 			cmd.AddCommand(&cobra.Command{
 				Use:   "update [<id> | <branch>] <note-id>",
 				Short: "a sub command",
+				Run:   func(*cobra.Command, []string) {},
 			})
 			return cmd
 		}
