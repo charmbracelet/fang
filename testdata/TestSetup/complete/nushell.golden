@@ -1,0 +1,21 @@
+# nushell completion for simple
+
+$env.config.completions.external.enable = true
+$env.config.completions.external.completer = (do {
+  let previous = $env.config.completions.external.completer
+  {|spans|
+    if ($spans.0 | path basename) != "simple" {
+      if $previous != null { do $previous $spans }
+    } else {
+      let lines = run-external $spans.0 "__complete" ...($spans | skip 1) | complete | get stdout | lines
+      if ($lines | is-empty) { null } else {
+        let directive = $lines | last | str substring 1.. | into int
+        let comps = $lines | drop 1 | where $it != "" and not ($it | str starts-with "_activeHelp_") | each {|line|
+          let parts = $line | split row -n 2 "\t"
+          {value: $parts.0, description: ($parts | skip 1 | str join)}
+        }
+        if ($directive bit-and 1) != 0 or (($comps | is-empty) and ($directive bit-and 4) == 0) { null } else { $comps }
+      }
+    }
+  }
+})

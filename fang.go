@@ -186,7 +186,9 @@ func Execute(ctx context.Context, root *cobra.Command, options ...Option) error 
 		})
 	}
 
-	if !opts.completions {
+	if opts.completions {
+		addNushellCompletion(root)
+	} else {
 		root.CompletionOptions.DisableDefaultCmd = true
 	}
 
@@ -202,6 +204,79 @@ func Execute(ctx context.Context, root *cobra.Command, options ...Option) error 
 		return err //nolint:wrapcheck
 	}
 	return nil
+}
+
+const nushellCompletion = `# nushell completion for %[1]s
+
+$env.config.completions.external.enable = true
+$env.config.completions.external.completer = (do {
+  let previous = $env.config.completions.external.completer
+  {|spans|
+    if ($spans.0 | path basename) != "%[1]s" {
+      if $previous != null { do $previous $spans }
+    } else {
+      let lines = run-external $spans.0 "%[2]s" ...($spans | skip 1) | complete | get stdout | lines
+      if ($lines | is-empty) { null } else {
+        let directive = $lines | last | str substring 1.. | into int
+        let comps = $lines | drop 1 | where $it != "" and not ($it | str starts-with "_activeHelp_") | each {|line|
+          let parts = $line | split row -n 2 "\t"
+          {value: $parts.0, description: ($parts | skip 1 | str join)}
+        }
+        if ($directive bit-and 1) != 0 or (($comps | is-empty) and ($directive bit-and 4) == 0) { null } else { $comps }
+      }
+    }
+  }
+})
+`
+
+// addNushellCompletion adds a nushell sub-command to cobra's default
+// completion command, as cobra does not support nushell itself.
+func addNushellCompletion(root *cobra.Command) {
+	for _, c := range root.Commands() {
+		if c.Name() == "completion" {
+			return // user-provided completion command
+		}
+	}
+	root.InitDefaultCompletionCmd(os.Args[1:]...)
+	var completion *cobra.Command
+	for _, c := range root.Commands() {
+		if c.Name() == "completion" {
+			completion = c
+		}
+	}
+	if completion == nil {
+		return
+	}
+
+	name := root.Name()
+	noDesc := root.CompletionOptions.DisableDescriptions
+	nushell := &cobra.Command{
+		Use:   "nushell",
+		Short: "Generate the autocompletion script for nushell",
+		Long: fmt.Sprintf(`Generate the autocompletion script for nushell.
+
+To load completions for every new session, execute once:
+
+	mkdir ($nu.data-dir | path join "vendor/autoload")
+	%[1]s completion nushell | save -f ($nu.data-dir | path join "vendor/autoload/%[1]s.nu")
+
+You will need to start a new shell for this setup to take effect.
+`, name),
+		Args:              cobra.NoArgs,
+		ValidArgsFunction: cobra.NoFileCompletions,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			req := cobra.ShellCompRequestCmd
+			if noDesc {
+				req = cobra.ShellCompNoDescRequestCmd
+			}
+			_, err := fmt.Fprintf(cmd.OutOrStdout(), nushellCompletion, name, req)
+			return err //nolint:wrapcheck
+		},
+	}
+	if !root.CompletionOptions.DisableNoDescFlag && !root.CompletionOptions.DisableDescriptions {
+		nushell.Flags().BoolVar(&noDesc, "no-descriptions", false, "disable completion descriptions")
+	}
+	completion.AddCommand(nushell)
 }
 
 func buildVersion(opts settings) string {
