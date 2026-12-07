@@ -47,6 +47,14 @@ func TestSetup(t *testing.T) {
 				assertNoError,
 			)
 		})
+
+		t.Run("nushell", func(t *testing.T) {
+			doExercise(
+				t, cmd,
+				[]string{"completion", "nushell"},
+				assertNoError,
+			)
+		})
 	})
 
 	t.Run("use with args", func(t *testing.T) {
