@@ -21,9 +21,10 @@ import (
 )
 
 const (
-	minSpace = 10
-	shortPad = 2
-	longPad  = 4
+	minSpace     = 10
+	spaceBetween = 2
+	shortPad     = 2
+	longPad      = 4
 )
 
 var width = sync.OnceValue(func() int {
@@ -519,17 +520,63 @@ func evalGroups(c *cobra.Command) (map[string]string, []string) {
 func renderGroup(w io.Writer, styles Styles, space int, name string, items iter.Seq2[string, string]) {
 	_, _ = fmt.Fprintln(w, styles.Title.Render(name))
 	for key, help := range items {
-		_, _ = fmt.Fprintln(w, lipgloss.JoinHorizontal(
-			lipgloss.Left,
-			lipgloss.NewStyle().PaddingLeft(longPad).Render(key),
-			strings.Repeat(" ", space-lipgloss.Width(key)),
-			help,
-		))
+		_, _ = fmt.Fprintln(w, helpRow(key, help, space, width()))
 	}
 }
 
+// helpRow keeps the description column aligned across groups. If the widest
+// key leaves too little space for prose, put descriptions below their keys.
+func helpRow(key, help string, space, columns int) string {
+	start := longPad + space
+	if columns > 0 && columns-start < minSpace {
+		// Reduce the left margin before splitting a flag name.
+		keyWidth := space - spaceBetween
+		padding := min(longPad, max(0, columns-keyWidth))
+		row := wrapIndented(key, padding, columns)
+		if help == "" {
+			return row
+		}
+		indent := min(longPad+shortPad, max(0, columns-minSpace))
+		return row + "\n" + wrapIndented(help, indent, columns)
+	}
+
+	label := lipgloss.NewStyle().PaddingLeft(longPad).Render(key)
+	if help == "" {
+		return label
+	}
+	gap := strings.Repeat(" ", space-lipgloss.Width(key))
+	return label + gap + wrapLines(help, start, columns)
+}
+
+func wrapIndented(s string, indent, columns int) string {
+	return strings.Repeat(" ", indent) + wrapLines(s, indent, columns)
+}
+
+// wrapLines adds indentation to continuation lines only.
+func wrapLines(s string, indent, columns int) string {
+	if available := columns - indent; available > 0 && lipgloss.Width(s) > available {
+		// Prefer word boundaries, then split individual tokens (including
+		// long hyphenated flags) that still exceed the available width.
+		s = ansi.Wordwrap(s, available, "")
+		s = ansi.Hardwrap(s, available, true)
+	}
+	if !strings.Contains(s, "\n") {
+		return s
+	}
+	// A zero limit preserves the line breaks above while closing and
+	// reopening terminal styles around each break.
+	s = lipgloss.Wrap(s, 0, "")
+	padding := strings.Repeat(" ", indent)
+	lines := strings.Split(s, "\n")
+	for i := 1; i < len(lines); i++ {
+		if lines[i] != "" {
+			lines[i] = padding + lines[i]
+		}
+	}
+	return strings.Join(lines, "\n")
+}
+
 func calculateSpace(keys ...[]string) int {
-	const spaceBetween = 2
 	space := minSpace
 	for _, ks := range keys {
 		for _, k := range ks {

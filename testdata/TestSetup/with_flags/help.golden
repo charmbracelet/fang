@@ -7,8 +7,12 @@
             
   COMMANDS  
             
-    completion [command]  Generate the autocompletion script for the specified shell
-    help [command]        Help about any command
+    completion [command]  Generate the
+                          autocompletion
+                          script for the
+                          specified shell
+    help [command]        Help about any
+                          command
          
   FLAGS  
          
@@ -22,8 +26,9 @@
     --int1                An int flag
     --int2                An int flag (10)
     -i --int3             An int flag (10)
-    --no-help             
-    --string1             A string flag (default-value)
+    --no-help
+    --string1             A string flag
+                          (default-value)
     --string2             A string flag
     -s --string3          A string flag
     -v --version          Version for simple
