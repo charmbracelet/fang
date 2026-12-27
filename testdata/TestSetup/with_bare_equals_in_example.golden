@@ -1,0 +1,25 @@
+
+  Short help                                 
+         
+  USAGE  
+         
+    simple [command] [--flags]  
+            
+  EXAMPLES  
+            
+    # Run a query:              
+    simple query <<SQL          
+    SELECT * FROM t             
+    WHERE a = 1                 
+    SQL                         
+            
+  COMMANDS  
+            
+    completion [command]  Generate the autocompletion script for the specified shell
+    help [command]        Help about any command
+         
+  FLAGS  
+         
+    -h --help             Help for simple
+    -v --version          Version for simple
+
