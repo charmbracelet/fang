@@ -208,25 +208,22 @@ func Execute(ctx context.Context, root *cobra.Command, options ...Option) error 
 
 const nushellCompletion = `# nushell completion for %[1]s
 
-$env.config.completions.external.enable = true
-$env.config.completions.external.completer = (do {
-  let previous = $env.config.completions.external.completer
-  {|spans|
-    if ($spans.0 | path basename) != "%[1]s" {
-      if $previous != null { do $previous $spans }
-    } else {
-      let lines = run-external $spans.0 "%[2]s" ...($spans | skip 1) | complete | get stdout | lines
-      if ($lines | is-empty) { null } else {
-        let directive = $lines | last | str substring 1.. | into int
-        let comps = $lines | drop 1 | where $it != "" and not ($it | str starts-with "_activeHelp_") | each {|line|
-          let parts = $line | split row -n 2 "\t"
-          {value: $parts.0, description: ($parts | skip 1 | str join)}
-        }
-        if ($directive bit-and 1) != 0 or (($comps | is-empty) and ($directive bit-and 4) == 0) { null } else { $comps }
-      }
+def "nu-complete %[1]s" [place] {
+  # Nu 0.116+ passes a place record, earlier versions pass the command words.
+  let spans = match $place { {command: $words} => $words, _ => $place }
+  let lines = run-external $spans.0 "%[2]s" ...($spans | skip 1) | complete | get stdout | lines
+  if ($lines | is-empty) { null } else {
+    let directive = $lines | last | str substring 1.. | into int
+    let comps = $lines | drop 1 | where $it != "" and not ($it | str starts-with "_activeHelp_") | each {|line|
+      let parts = $line | split row -n 2 "\t"
+      {value: $parts.0, description: ($parts | skip 1 | str join)}
     }
+    if ($directive bit-and 1) != 0 or (($comps | is-empty) and ($directive bit-and 4) == 0) { null } else { $comps }
   }
-})
+}
+
+@complete "nu-complete %[1]s"
+export extern "%[1]s" [...args]
 `
 
 // addNushellCompletion adds a nushell sub-command to cobra's default
