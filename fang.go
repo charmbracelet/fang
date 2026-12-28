@@ -179,7 +179,7 @@ func Execute(ctx context.Context, root *cobra.Command, options ...Option) error 
 					//nolint:wrapcheck
 					return err
 				}
-				_, err = fmt.Fprint(os.Stdout, page.Build(roff.NewDocument()))
+				_, err = fmt.Fprint(cmd.OutOrStdout(), page.Build(roff.NewDocument()))
 				//nolint:wrapcheck
 				return err
 			},
