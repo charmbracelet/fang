@@ -362,7 +362,7 @@ func styleExample(c *cobra.Command, line string, indent bool, styles Codeblock) 
 			}
 			if left, right, ok := strings.Cut(arg, "="); ok {
 				args[i] += styles.Program.Flag.Render(left + "=")
-				if right[0] == '"' {
+				if strings.HasPrefix(right, `"`) {
 					isQuotedString = true
 					args[i] += styles.Program.QuotedString.Render(right)
 					continue

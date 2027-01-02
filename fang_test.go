@@ -336,6 +336,21 @@ echo 'foo' |
 		exercise(t, mkroot)
 	})
 
+	t.Run("with bare equals in example", func(t *testing.T) {
+		mkroot := toMkroot(&cobra.Command{
+			Use:   "simple",
+			Short: "Short help",
+			Example: `
+# Run a query:
+simple query <<SQL
+SELECT * FROM t
+WHERE a = 1
+SQL
+			`,
+		})
+		doExercise(t, mkroot, []string{"--help"}, assertNoError)
+	})
+
 	t.Run("with multiline flag descriptions", func(t *testing.T) {
 		mkroot := func() *cobra.Command {
 			cmd := &cobra.Command{
