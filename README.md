@@ -19,7 +19,7 @@ The CLI starter kit. A small, experimental library for batteries-included [Cobra
 
 - **Fancy output**: fully styled help and usage pages
 - **Fancy errors**: fully styled errors
-- **Automatic `--version`**: set it to the [build info][info], or a version of your choice
+- **Automatic `--version`**: use Go’s build info or [set your own version](#version)
 - **Manpages**: Adds a hidden `man` command to generate _manpages_ using
   [mango][][^1]
 - **Completions**: Adds a `completion` command to generate shell completions
@@ -73,6 +73,29 @@ func main() {
 ```
 
 That's all there is to it!
+
+### Version
+
+Fang uses the version in [Go’s build info][info] only when the main module
+has a checksum (`Main.Sum`). This is usually the case when you install a
+specific version with `go install`.
+
+Local builds with `go build` or `go run` typically leave `Main.Sum` empty.
+In that case, `--version` reports `unknown (built from source)` even if the
+build info includes `vcs.revision`.
+
+To set the version at build time, declare `var version string` outside `main`
+in the example above and pass `fang.WithVersion(version)` as the third argument
+to `fang.Execute`:
+
+```bash
+go build -ldflags="-X main.version=v1.2.3" -o example .
+./example --version
+# example version v1.2.3
+```
+
+You can also pass `fang.WithCommit("abcdef123456")` alongside
+`fang.WithVersion(version)` to get `v1.2.3 (abcdef1)`.
 
 ## Contributing
 
