@@ -423,3 +423,13 @@ func assertError(t *testing.T, err error, stdout, stderr bytes.Buffer) {
 	require.Error(t, err, stdout.String())
 	golden.RequireEqual(t, stderr.Bytes())
 }
+
+func TestManOutput(t *testing.T) {
+	root := &cobra.Command{Use: "simple", Short: "Print a greeting"}
+	var out bytes.Buffer
+	root.SetOut(&out)
+	root.SetArgs([]string{"man"})
+
+	require.NoError(t, fang.Execute(t.Context(), root))
+	require.Contains(t, out.String(), "Print a greeting")
+}
